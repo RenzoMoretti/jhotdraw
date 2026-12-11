@@ -22,6 +22,10 @@ import org.jhotdraw.util.*;
  */
 public class AnimationDecorator extends DecoratorFigure implements Animatable {
 
+	/** Edges of the area in which the figure bounces (in pixels). */
+	private static final int MIN_BOUNDARY = 0;
+	private static final int MAX_BOUNDARY = 300;
+
 	private int fXVelocity;
 	private int fYVelocity;
 
@@ -49,24 +53,27 @@ public class AnimationDecorator extends DecoratorFigure implements Animatable {
 	}
 
 	public void animationStep() {
-		int xSpeed = fXVelocity;
-		int ySpeed = fYVelocity;
 		Rectangle box = displayBox();
-
-		if ((box.x + box.width > 300) && (xSpeed > 0))
-			xSpeed = -xSpeed;
-
-		if ((box.y + box.height > 300) && (ySpeed > 0))
-			ySpeed = -ySpeed;
-
-		if ((box.x < 0) && (xSpeed < 0))
-			xSpeed = -xSpeed;
-
-		if ((box.y < 0) && (ySpeed < 0))
-			ySpeed = -ySpeed;
+		int xSpeed = bounce(box.x, box.width, fXVelocity);
+		int ySpeed = bounce(box.y, box.height, fYVelocity);
 
 		velocity(xSpeed, ySpeed);
 		moveBy(xSpeed, ySpeed);
+	}
+
+	/**
+	 * Returns the new speed on one axis (x or y). The speed is reversed when
+	 * the figure has moved past an edge of the animation area and is still
+	 * moving towards that edge.
+	 */
+	private int bounce(int position, int size, int speed) {
+		if ((position + size > MAX_BOUNDARY) && (speed > 0))
+			speed = -speed;
+
+		if ((position < MIN_BOUNDARY) && (speed < 0))
+			speed = -speed;
+
+		return speed;
 	}
 
 	// guard concurrent access to display box
